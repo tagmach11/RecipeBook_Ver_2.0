@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/theme_provider.dart';
+import 'notification_settings_screen.dart';
+import 'profile_edit_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -72,7 +74,14 @@ class SettingsScreen extends StatelessWidget {
                 context,
                 icon: Icons.person_outline,
                 title: '프로필 수정',
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ProfileEditScreen(),
+                    ),
+                  );
+                },
                 isDark: isDark,
               ),
               const SizedBox(height: 12),
@@ -80,7 +89,14 @@ class SettingsScreen extends StatelessWidget {
                 context,
                 icon: Icons.notifications_outlined,
                 title: '알림 설정',
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const NotificationSettingsScreen(),
+                    ),
+                  );
+                },
                 isDark: isDark,
               ),
               const SizedBox(height: 12),

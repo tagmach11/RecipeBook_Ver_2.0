@@ -384,7 +384,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             decoration: InputDecoration(
               hintText: '',
-              border: InputBorder.none,
+              border: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: isDark 
+                      ? Colors.white.withOpacity(0.2)
+                      : Colors.grey[300]!,
+                  width: 1,
+                ),
+              ),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: isDark 
+                      ? Colors.white.withOpacity(0.2)
+                      : Colors.grey[300]!,
+                  width: 1,
+                ),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: isDark 
+                      ? Colors.white.withOpacity(0.4)
+                      : Colors.grey[500]!,
+                  width: 1.5,
+                ),
+              ),
               contentPadding: EdgeInsets.zero,
             ),
             validator: (value) {
@@ -1088,8 +1111,26 @@ class _AddIngredientDialog extends StatefulWidget {
 class _AddIngredientDialogState extends State<_AddIngredientDialog> {
   final _nameController = TextEditingController();
   final _quantityController = TextEditingController();
-  final _unitController = TextEditingController();
   String _selectedEmoji = '🥘';
+  String _selectedUnit = '개';
+
+  // 단위 목록
+  final List<String> _units = [
+    '개',
+    'g',
+    'kg',
+    'L',
+    'ml',
+    '큰술',
+    '작은술',
+    '컵',
+    '봉지',
+    '팩',
+    '쪽',
+    '대',
+    '줄기',
+    '장',
+  ];
 
   @override
   void initState() {
@@ -1107,16 +1148,12 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
   void dispose() {
     _nameController.dispose();
     _quantityController.dispose();
-    _unitController.dispose();
     super.dispose();
   }
 
   void _addIngredient() {
     final name = _nameController.text.trim();
     final quantity = double.tryParse(_quantityController.text) ?? 1.0;
-    final unit = _unitController.text.trim().isEmpty
-        ? '개'
-        : _unitController.text.trim();
 
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1133,7 +1170,7 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
       name: name,
       emoji: _selectedEmoji,
       quantity: quantity,
-      unit: unit,
+      unit: _selectedUnit,
     );
 
     widget.onAdd(ingredient);
@@ -1142,7 +1179,9 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
     // 폼 초기화
     _nameController.clear();
     _quantityController.clear();
-    _unitController.clear();
+    setState(() {
+      _selectedUnit = '개';
+    });
   }
 
   @override
@@ -1218,93 +1257,108 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
               autofocus: true,
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: TextField(
-                    controller: _quantityController,
-                    style: TextStyle(
-                      color: isDark ? Colors.white : const Color(0xFF1A1A1A),
-                    ),
-                    decoration: InputDecoration(
-                      labelText: '수량',
-                      labelStyle: TextStyle(
-                        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
-                      ),
-                      hintText: '1',
-                      hintStyle: TextStyle(
-                        color: isDark ? Colors.white.withOpacity(0.4) : Colors.grey[400]!,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.numbers,
-                        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(
-                          color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300]!,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(
-                          color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300]!,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(
-                          color: isDark ? const Color(0xFFFF775E) : Colors.grey[400]!,
-                        ),
-                      ),
-                    ),
-                    keyboardType: TextInputType.number,
+            // 수량
+            TextField(
+              controller: _quantityController,
+              keyboardType: TextInputType.number,
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+              ),
+              decoration: InputDecoration(
+                labelText: '수량',
+                labelStyle: TextStyle(
+                  color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
+                ),
+                hintText: '1',
+                hintStyle: TextStyle(
+                  color: isDark ? Colors.white.withOpacity(0.4) : Colors.grey[400]!,
+                ),
+                prefixIcon: Icon(
+                  Icons.numbers,
+                  color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide(
+                    color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300]!,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: TextField(
-                    controller: _unitController,
-                    style: TextStyle(
-                      color: isDark ? Colors.white : const Color(0xFF1A1A1A),
-                    ),
-                    decoration: InputDecoration(
-                      labelText: '단위',
-                      labelStyle: TextStyle(
-                        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
-                      ),
-                      hintText: '개, g, ml',
-                      hintStyle: TextStyle(
-                        color: isDark ? Colors.white.withOpacity(0.4) : Colors.grey[400]!,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.straighten,
-                        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(
-                          color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300]!,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(
-                          color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300]!,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(
-                          color: isDark ? const Color(0xFFFF775E) : Colors.grey[400]!,
-                        ),
-                      ),
-                    ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide(
+                    color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300]!,
                   ),
                 ),
-              ],
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide(
+                    color: isDark ? const Color(0xFFFF775E) : Colors.grey[400]!,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            // 단위 선택
+            Text(
+              '단위',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: isDark ? Colors.white.withOpacity(0.8) : Colors.grey[700]!,
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 50,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _units.length,
+                itemBuilder: (context, index) {
+                  final unit = _units[index];
+                  final isSelected = _selectedUnit == unit;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedUnit = unit;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? const Color(0xFFFF775E)
+                              : (isDark ? const Color(0xFF1E1D1A) : Colors.grey[200]!),
+                          borderRadius: BorderRadius.circular(20),
+                          border: isSelected
+                              ? null
+                              : Border.all(
+                                  color: isDark
+                                      ? Colors.white.withOpacity(0.1)
+                                      : Colors.grey[300]!,
+                                  width: 1,
+                                ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            unit,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                              color: isSelected
+                                  ? Colors.white
+                                  : (isDark
+                                      ? Colors.white.withOpacity(0.7)
+                                      : Colors.grey[700]!),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 24),
             Row(
@@ -1348,7 +1402,7 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
           ],
         ),
       ),
-        );
+    );
       },
     );
   }

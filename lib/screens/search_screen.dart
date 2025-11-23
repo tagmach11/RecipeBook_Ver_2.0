@@ -96,34 +96,89 @@ class _SearchScreenState extends State<SearchScreen> {
 
     final trimmedQuery = query.trim();
     
-    // 정확한 일치 검색
-    final results = allRecipes.where((recipe) {
-      // 제목 정확한 일치 또는 포함
-      if (recipe.title.contains(trimmedQuery) || 
-          KoreanInitialSearch.matchesInitials(recipe.title, trimmedQuery)) {
-        return true;
-      }
+    // 검색 결과를 점수와 함께 수집
+    final List<({Recipe recipe, double score})> scoredResults = [];
+    
+    for (var recipe in allRecipes) {
+      double score = 0.0;
+      bool matched = false;
       
-      // 설명 포함
-      if (recipe.description.contains(trimmedQuery)) {
-        return true;
+      // 1. 제목 정확한 일치 (최고 우선순위)
+      if (recipe.title == trimmedQuery) {
+        score = 100.0;
+        matched = true;
       }
-      
-      // 재료명 포함
-      for (var ingredient in recipe.ingredients) {
-        if (ingredient.name.contains(trimmedQuery) ||
-            KoreanInitialSearch.matchesInitials(ingredient.name, trimmedQuery)) {
-          return true;
+      // 2. 제목 시작 부분 일치
+      else if (recipe.title.startsWith(trimmedQuery)) {
+        score = 80.0;
+        matched = true;
+      }
+      // 3. 제목 포함 (부분 일치)
+      else if (recipe.title.contains(trimmedQuery)) {
+        score = 60.0;
+        matched = true;
+      }
+      // 4. 초성 검색 (제목만, 시작 부분만 매칭) - 한 글자 검색은 제외
+      else if (trimmedQuery.length > 1 && _matchesInitialsStrict(recipe.title, trimmedQuery)) {
+        score = 40.0;
+        matched = true;
+      }
+      // 5. 설명 포함 (낮은 우선순위) - 한 글자 검색은 제외
+      else if (trimmedQuery.length > 1 && recipe.description.contains(trimmedQuery)) {
+        score = 20.0;
+        matched = true;
+      }
+      // 6. 재료명 포함 (가장 낮은 우선순위) - 한 글자 검색은 제외
+      else if (trimmedQuery.length > 1) {
+        for (var ingredient in recipe.ingredients) {
+          if (ingredient.name.contains(trimmedQuery)) {
+            score = 10.0;
+            matched = true;
+            break;
+          }
         }
       }
       
-      return false;
-    }).toList();
+      if (matched) {
+        scoredResults.add((recipe: recipe, score: score));
+      }
+    }
+    
+    // 점수 순으로 정렬 (높은 점수 우선)
+    scoredResults.sort((a, b) => b.score.compareTo(a.score));
+    
+    // 레시피만 추출
+    final results = scoredResults.map((item) => item.recipe).toList();
 
     setState(() {
       _searchResults = results;
       _isSearching = false;
     });
+  }
+  
+  // 엄격한 초성 검색 (시작 부분만 매칭)
+  bool _matchesInitialsStrict(String text, String query) {
+    if (query.isEmpty || text.isEmpty) return false;
+    
+    // 쿼리를 초성으로 변환 (한글 문자인 경우 초성 추출)
+    final queryInitials = KoreanInitialSearch.getInitials(query);
+    
+    // 쿼리가 초성 문자로만 구성되어 있는지 확인
+    final initialChars = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    final queryChars = query.split('');
+    final isPureInitialQuery = queryChars.every((char) => initialChars.contains(char));
+    
+    // 순수 초성 쿼리이거나, 한글 문자를 초성으로 변환한 경우
+    final finalQueryInitials = isPureInitialQuery ? query : queryInitials;
+    
+    if (finalQueryInitials.isEmpty) return false;
+    
+    // 텍스트의 초성 추출
+    final textInitials = KoreanInitialSearch.getInitials(text);
+    
+    // 시작 부분만 매칭 (정확히 시작하는 경우만)
+    if (textInitials.length < finalQueryInitials.length) return false;
+    return textInitials.substring(0, finalQueryInitials.length) == finalQueryInitials;
   }
 
   void _onSearchSubmitted(String query) {

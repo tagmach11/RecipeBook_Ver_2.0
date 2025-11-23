@@ -41,3 +41,5 @@ flutter run
 
 패브릭 질감 배경 이미지(`assets/fabric_texture.png`)를 추가해야 합니다. 없어도 앱은 정상 작동하지만 배경 효과가 없습니다.
 
+
+

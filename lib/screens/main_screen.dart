@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'home_screen.dart';
-import 'browse_screen.dart';
+import 'fridge_screen.dart';
 import 'register_screen.dart';
 import 'cart_screen.dart';
 import 'my_screen.dart';
@@ -19,7 +19,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _screens = [
     const HomeScreen(),
-    const BrowseScreen(),
+    const FridgeScreen(),
     const RegisterScreen(),
     const CartScreen(),
     const MyScreen(),
@@ -51,11 +51,11 @@ class _MainScreenState extends State<MainScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildNavItem(0, Icons.home, 'Home', isDark, isSelected: _currentIndex == 0),
-                    _buildNavItem(1, Icons.search, 'Browse', isDark, isSelected: _currentIndex == 1),
-                    _buildNavItem(2, Icons.add_circle, 'Register', isDark, isSelected: _currentIndex == 2),
-                    _buildNavItem(3, Icons.shopping_cart, 'Cart', isDark, isSelected: _currentIndex == 3),
-                    _buildNavItem(4, Icons.person, 'My', isDark, isSelected: _currentIndex == 4),
+                    _buildNavItem(0, Icons.home, '홈', isDark, isSelected: _currentIndex == 0),
+                    _buildNavItem(1, Icons.search, '냉장고', isDark, isSelected: _currentIndex == 1),
+                    _buildNavItem(2, Icons.add_circle, '등록', isDark, isSelected: _currentIndex == 2),
+                    _buildNavItem(3, Icons.shopping_cart, '장바구니', isDark, isSelected: _currentIndex == 3),
+                    _buildNavItem(4, Icons.person, '마이', isDark, isSelected: _currentIndex == 4),
                   ],
                 ),
               ),

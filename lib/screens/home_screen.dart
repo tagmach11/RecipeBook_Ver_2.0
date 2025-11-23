@@ -401,31 +401,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Highlight 카드
   Widget _buildHighlightCard(Recipe recipe, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-      child: Stack(
-        children: [
-          // 메인 카드 (크기 더 줄임)
-          Container(
-            padding: const EdgeInsets.all(18), // padding 더 줄임
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF2B2B28) : const Color(0xFFE8EEF9), // 파스텔 연파랑·연보라톤
-              borderRadius: BorderRadius.circular(24), // 둥근 모서리도 줄임
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
-                  blurRadius: 28,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RecipeDetailScreen(recipe: recipe),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        child: Stack(
+          children: [
+            // 메인 카드 (크기 더 줄임)
+            Container(
+              padding: const EdgeInsets.all(18), // padding 더 줄임
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF2B2B28) : const Color(0xFFE8EEF9), // 파스텔 연파랑·연보라톤
+                borderRadius: BorderRadius.circular(24), // 둥근 모서리도 줄임
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 28,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 음식 사진 (카드 안에 배치, 크기 키움)
                 Container(
                   width: double.infinity,
-                  height: 240, // 이미지 크기 키움
+                  height: 280, // 이미지 크기 더 키움
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
@@ -449,9 +458,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         : _buildPlaceholderImage(recipe, isDark),
                   ),
                 ),
-                // 작은 텍스트 (12px, 얇고 작게)
+                // 작은 텍스트 (12px, 얇고 작게) - 카테고리별로 표시
                 Text(
-                  'Korean',
+                  _getCategory(recipe.title),
                   style: TextStyle(
                     fontSize: 11, // 더 작게
                     fontWeight: FontWeight.w200,
@@ -464,7 +473,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   recipe.title,
                   style: TextStyle(
-                    fontSize: 24, // 더 작게
+                    fontSize: 28, // 제목 크기 증가
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : const Color(0xFF1A1A1A),
                     letterSpacing: -0.5,
@@ -488,14 +497,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Icon(
                             Icons.restaurant_outlined,
-                            size: 14,
+                            size: 16,
                             color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[700]!,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             '${recipe.ingredients.length}개 재료',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 13,
                               fontWeight: FontWeight.w500,
                               color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[700]!,
                             ),
@@ -517,14 +526,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Icon(
                               Icons.people_outline,
-                              size: 14,
+                              size: 16,
                               color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[700]!,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '${recipe.servings}인분',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[700]!,
                               ),
@@ -541,7 +550,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? recipe.description
                       : 'Delicious and healthy recipe with fresh ingredients.',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w300,
                     color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[700]!.withOpacity(0.8),
                     height: 1.4,
@@ -557,32 +566,34 @@ class _HomeScreenState extends State<HomeScreen> {
           Positioned(
             bottom: 18,
             right: 18,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF2B2B28) : Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.18), // opacity 증가
-                    blurRadius: 35, // blur 증가
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: IconButton(
-                icon: Icon(
+            child: GestureDetector(
+              onTap: () {
+                // 좋아요 기능 (추후 구현)
+              },
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF2B2B28) : Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.18), // opacity 증가
+                      blurRadius: 35, // blur 증가
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Icon(
                   Icons.favorite_border,
                   size: 20,
                   color: isDark ? Colors.white : const Color(0xFF1A1A1A),
                 ),
-                onPressed: () {},
-                padding: EdgeInsets.zero,
               ),
             ),
           ),
         ],
+      ),
       ),
     );
   }

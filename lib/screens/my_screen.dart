@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'dart:io';
 import '../theme/app_theme.dart';
 import '../providers/recipe_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/profile_provider.dart';
 import '../models/recipe.dart';
 import '../models/ingredient.dart';
 import 'recipe_detail_screen.dart';
@@ -20,6 +22,7 @@ class MyScreen extends StatelessWidget {
     final recipeProvider = Provider.of<RecipeProvider>(context);
     final cartProvider = Provider.of<CartProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final profileProvider = Provider.of<ProfileProvider>(context);
     final isDark = themeProvider.isDarkMode;
     
     // 나의 레시피 (예시로 최근 3개)
@@ -34,6 +37,9 @@ class MyScreen extends StatelessWidget {
     // 장바구니 재료
     final cartIngredients = cartProvider.cartItems;
     final uniqueIngredients = cartIngredients.toSet().toList().take(4).toList();
+
+    // 설정된 위젯 순서대로 정렬
+    final visibleWidgets = profileProvider.visibleWidgets;
 
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF1A1A18) : const Color(0xFFFAFAFA),
@@ -66,27 +72,17 @@ class MyScreen extends StatelessWidget {
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 100),
         child: Column(
-          children: [
-            const SizedBox(height: 12),
-            // 프로필 섹션
-            _buildProfileSection(isDark),
-            const SizedBox(height: 32),
-            // 나의 레시피
-            _buildMyRecipesSection(context, myRecipes, isDark),
-            const SizedBox(height: 28),
-            // 저장한 레시피
-            _buildSavedRecipesSection(context, savedRecipes, isDark),
-            const SizedBox(height: 28),
-            // 최근 본 레시피
-            _buildRecentRecipesSection(context, recentRecipes, isDark),
-            const SizedBox(height: 28),
-            // 나의 장바구니
-            _buildMyBasketSection(context, cartIngredients, uniqueIngredients, isDark),
-            const SizedBox(height: 28),
-            // 계정 & 환경설정
-            _buildAccountSettingsSection(context, isDark),
-            const SizedBox(height: 32),
-          ],
+          children: _buildWidgetsInOrder(
+            context: context,
+            visibleWidgets: visibleWidgets,
+            myRecipes: myRecipes,
+            savedRecipes: savedRecipes,
+            recentRecipes: recentRecipes,
+            cartIngredients: cartIngredients,
+            uniqueIngredients: uniqueIngredients,
+            isDark: isDark,
+            profileProvider: profileProvider,
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(
@@ -103,8 +99,65 @@ class MyScreen extends StatelessWidget {
     );
   }
 
+  // 위젯들을 순서대로 빌드
+  List<Widget> _buildWidgetsInOrder({
+    required BuildContext context,
+    required List<DashboardWidgetConfig> visibleWidgets,
+    required List<Recipe> myRecipes,
+    required List<Recipe> savedRecipes,
+    required List<Recipe> recentRecipes,
+    required List<Ingredient> cartIngredients,
+    required List<Ingredient> uniqueIngredients,
+    required bool isDark,
+    required ProfileProvider profileProvider,
+  }) {
+    final List<Widget> widgets = [];
+    
+    for (var config in visibleWidgets) {
+      Widget? widget;
+      double spacing = 32;
+      
+      switch (config.widget) {
+        case DashboardWidget.profile:
+          widget = _buildProfileSection(isDark, profileProvider);
+          break;
+        case DashboardWidget.myRecipes:
+          widget = _buildMyRecipesSection(context, myRecipes, isDark);
+          spacing = 28;
+          break;
+        case DashboardWidget.savedRecipes:
+          widget = _buildSavedRecipesSection(context, savedRecipes, isDark);
+          spacing = 28;
+          break;
+        case DashboardWidget.recentRecipes:
+          widget = _buildRecentRecipesSection(context, recentRecipes, isDark);
+          spacing = 28;
+          break;
+        case DashboardWidget.myBasket:
+          widget = _buildMyBasketSection(context, cartIngredients, uniqueIngredients, isDark);
+          spacing = 28;
+          break;
+      }
+      
+      if (widget != null) {
+        if (widgets.isNotEmpty) {
+          widgets.add(SizedBox(height: spacing));
+        } else {
+          widgets.add(const SizedBox(height: 12));
+        }
+        widgets.add(widget);
+      }
+    }
+    
+    if (widgets.isNotEmpty) {
+      widgets.add(const SizedBox(height: 32));
+    }
+    
+    return widgets;
+  }
+
   // 프로필 섹션
-  Widget _buildProfileSection(bool isDark) {
+  Widget _buildProfileSection(bool isDark, ProfileProvider profileProvider) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -137,16 +190,31 @@ class MyScreen extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Center(
-              child: Text(
-                '👨‍🍳',
-                style: TextStyle(fontSize: 48),
-              ),
-            ),
+            child: profileProvider.profileImagePath != null
+                ? ClipOval(
+                    child: Image.file(
+                      File(profileProvider.profileImagePath!),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Center(
+                          child: Text(
+                            '👨‍🍳',
+                            style: TextStyle(fontSize: 48),
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                : const Center(
+                    child: Text(
+                      '👨‍🍳',
+                      style: TextStyle(fontSize: 48),
+                    ),
+                  ),
           ),
           const SizedBox(height: 16),
           Text(
-            '하무 셰프',
+            profileProvider.nickname,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -155,7 +223,7 @@ class MyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '오늘도 요리해볼까요?',
+            profileProvider.statusMessage,
             style: TextStyle(
               fontSize: 14,
               color: isDark
