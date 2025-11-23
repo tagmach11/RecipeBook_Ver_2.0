@@ -439,7 +439,7 @@ class _SearchScreenState extends State<SearchScreen> {
         crossAxisCount: 2,
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
-        childAspectRatio: 0.68, // 카드 높이에 맞게 조정
+        childAspectRatio: 0.65, // 카드 높이 증가 (오버플로우 방지)
       ),
       itemCount: _searchResults.length,
       itemBuilder: (context, index) {
@@ -601,7 +601,7 @@ class _RecipeCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF2B2B28) : Colors.white,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
@@ -641,62 +641,56 @@ class _RecipeCard extends StatelessWidget {
                     ),
             ),
             // 정보
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      recipe.title,
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    recipe.title,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 5),
+                  // 카테고리
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFF5F1EA).withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      _getCategory(recipe.title),
                       style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : const Color(0xFF1A1A1A),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6),
-                    // 카테고리
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFF5F1EA).withOpacity(0.6),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        _getCategory(recipe.title),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[700]!,
-                          fontWeight: FontWeight.w400,
-                        ),
+                        fontSize: 8,
+                        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[700]!,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-                    const Spacer(),
-                    // 정보칩
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        _InfoChip(
-                          icon: Icons.timer_outlined,
-                          text: '${recipe.cookingTimeMinutes ?? 0}분',
-                        ),
-                        _InfoChip(
-                          icon: Icons.local_fire_department_outlined,
-                          text: '${recipe.calories ?? 0}kcal',
-                        ),
-                        _InfoChip(
-                          icon: Icons.person_outline,
-                          text: '${recipe.servings ?? 1}인',
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 5),
+                  // 정보칩
+                  Wrap(
+                    spacing: 3,
+                    runSpacing: 3,
+                    children: [
+                      _InfoChip(
+                        icon: Icons.timer_outlined,
+                        text: '${recipe.cookingTimeMinutes ?? 0}분',
+                      ),
+                      _InfoChip(
+                        icon: Icons.person_outline,
+                        text: '${recipe.servings ?? 1}인',
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
@@ -807,11 +801,6 @@ class _RecipeListCard extends StatelessWidget {
                       _InfoChip(
                         icon: Icons.timer_outlined,
                         text: '${recipe.cookingTimeMinutes ?? 0}분',
-                      ),
-                      const SizedBox(width: 8),
-                      _InfoChip(
-                        icon: Icons.local_fire_department_outlined,
-                        text: '${recipe.calories ?? 0}kcal',
                       ),
                       const SizedBox(width: 8),
                       _InfoChip(

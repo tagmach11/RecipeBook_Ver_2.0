@@ -363,11 +363,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           text: '${recipe.cookingTimeMinutes ?? 0}분',
                           isDark: isDark,
                         ),
-                        _InfoChip(
-                          icon: Icons.local_fire_department_outlined,
-                          text: '${recipe.calories ?? 0}kcal',
-                          isDark: isDark,
-                        ),
                         if (recipe.servings != null)
                           _InfoChip(
                             icon: Icons.person_outline,

@@ -887,17 +887,19 @@ class _StepCard extends StatefulWidget {
 class _StepCardState extends State<_StepCard> {
   late TextEditingController _descriptionController;
   late TextEditingController _tipController;
-  late TextEditingController _timerController;
+  late TextEditingController _timerMinutesController;
+  late TextEditingController _timerSecondsController;
 
   @override
   void initState() {
     super.initState();
     _descriptionController = TextEditingController(text: widget.step.description);
     _tipController = TextEditingController(text: widget.step.tip ?? '');
-    _timerController = TextEditingController(
-      text: widget.step.timerSeconds != null
-          ? '${widget.step.timerSeconds! ~/ 60}:${(widget.step.timerSeconds! % 60).toString().padLeft(2, '0')}'
-          : '',
+    _timerMinutesController = TextEditingController(
+      text: widget.step.timerSeconds != null ? '${widget.step.timerSeconds! ~/ 60}' : '',
+    );
+    _timerSecondsController = TextEditingController(
+      text: widget.step.timerSeconds != null ? '${widget.step.timerSeconds! % 60}' : '',
     );
   }
 
@@ -905,13 +907,14 @@ class _StepCardState extends State<_StepCard> {
   void dispose() {
     _descriptionController.dispose();
     _tipController.dispose();
-    _timerController.dispose();
+    _timerMinutesController.dispose();
+    _timerSecondsController.dispose();
     super.dispose();
   }
 
   void _updateStep() {
-    final minutes = int.tryParse(_timerController.text.split(':').first) ?? 0;
-    final seconds = int.tryParse(_timerController.text.split(':').length > 1 ? _timerController.text.split(':')[1] : '0') ?? 0;
+    final minutes = int.tryParse(_timerMinutesController.text) ?? 0;
+    final seconds = int.tryParse(_timerSecondsController.text) ?? 0;
     final timerSeconds = minutes * 60 + seconds;
     
     widget.onUpdate(widget.step.copyWith(
@@ -922,38 +925,180 @@ class _StepCardState extends State<_StepCard> {
   }
 
   void _showTimerDialog() {
-    showDialog(
+    final isDark = widget.isDark;
+    showModalBottomSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true, // 키보드가 올라올 때 자동 조정
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom, // 키보드 높이만큼 패딩
         ),
-        title: const Text('타이머 설정'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _timerController,
-              decoration: const InputDecoration(
-                labelText: '시간 (예: 3:00)',
-                hintText: '분:초',
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF2B2B28) : Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+            // 헤더
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '타이머 설정',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.close,
+                    color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[600]!,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            // 분/초 입력
+            Row(
+              children: [
+                // 분 입력
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '분',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[700]!,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFF5F1EA).withOpacity(0.6),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: TextField(
+                          controller: _timerMinutesController,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                          ),
+                          decoration: InputDecoration(
+                            hintText: '0',
+                            hintStyle: TextStyle(
+                              color: isDark ? Colors.white.withOpacity(0.3) : Colors.grey[400]!,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                // 콜론
+                Padding(
+                  padding: const EdgeInsets.only(top: 32),
+                  child: Text(
+                    ':',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[700]!,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                // 초 입력
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '초',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: isDark ? Colors.white.withOpacity(0.7) : Colors.grey[700]!,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.white.withOpacity(0.1) : const Color(0xFFF5F1EA).withOpacity(0.6),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: TextField(
+                          controller: _timerSecondsController,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                          ),
+                          decoration: InputDecoration(
+                            hintText: '0',
+                            hintStyle: TextStyle(
+                              color: isDark ? Colors.white.withOpacity(0.3) : Colors.grey[400]!,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+            // 확인 버튼
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  _updateStep();
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFF8F66),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 0,
+                ),
+                child: const Text(
+                  '확인',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
-          ],
+            const SizedBox(height: 8),
+              ],
+            ),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('취소'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              _updateStep();
-              Navigator.pop(context);
-            },
-            child: const Text('확인'),
-          ),
-        ],
       ),
     );
   }
@@ -1195,7 +1340,11 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
             borderRadius: BorderRadius.circular(28),
           ),
           backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.75,
+            ),
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF2B2B28) : Colors.white,
@@ -1208,10 +1357,11 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
                 ),
               ],
             ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
             Text(
               _selectedEmoji,
               style: const TextStyle(fontSize: 64),
@@ -1399,10 +1549,11 @@ class _AddIngredientDialogState extends State<_AddIngredientDialog> {
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
+                ],
+              ),
+            ),
+          ),
+        );
       },
     );
   }
@@ -1551,11 +1702,6 @@ class _RecipePreviewScreen extends StatelessWidget {
                             _MetricBubble(
                               icon: Icons.timer_outlined,
                               text: '${recipe.cookingTimeMinutes ?? 0} min',
-                              isDark: isDark,
-                            ),
-                            _MetricBubble(
-                              icon: Icons.local_fire_department_outlined,
-                              text: '${recipe.calories ?? 0} kcal',
                               isDark: isDark,
                             ),
                             _MetricBubble(

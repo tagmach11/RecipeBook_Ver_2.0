@@ -298,7 +298,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
         crossAxisCount: 3,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.95, // 높이 조정
+        childAspectRatio: 0.85, // 카드 높이 증가 (오버플로우 방지)
       ),
       itemCount: ingredients.length,
       itemBuilder: (context, index) {
@@ -326,49 +326,70 @@ class _FridgeScreenState extends State<FridgeScreen> {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               // 재료 아이콘
-              Flexible(
-                child: Text(
-                  ingredient.emoji,
-                  style: const TextStyle(fontSize: 36),
+              Expanded(
+                flex: 3,
+                child: Container(
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  child: Text(
+                    ingredient.emoji,
+                    style: const TextStyle(
+                      fontSize: 36,
+                      height: 1.0,
+                      letterSpacing: 0,
+                    ),
+                    textHeightBehavior: const TextHeightBehavior(
+                      applyHeightToFirstAscent: false,
+                      applyHeightToLastDescent: false,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
               // 재료 이름
-              Text(
-                ingredient.name,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFFF4F4F4) : const Color(0xFF1A1A1A),
+              Expanded(
+                flex: 1,
+                child: Text(
+                  ingredient.name,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? const Color(0xFFF4F4F4) : const Color(0xFF1A1A1A),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               // 수량/단위
-              Text(
-                '${ingredient.quantity}${ingredient.unit}',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                  color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
+              Expanded(
+                flex: 1,
+                child: Text(
+                  '${ingredient.quantity}${ingredient.unit}',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w400,
+                    color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               // 유통기한 점
               if (ingredient.expiryDate != null)
                 Container(
-                  width: 6,
-                  height: 6,
+                  width: 5,
+                  height: 5,
                   decoration: BoxDecoration(
                     color: _getExpiryColor(ingredient.expiryStatus),
                     shape: BoxShape.circle,
@@ -747,10 +768,11 @@ class _AddFridgeIngredientDialogState extends State<_AddFridgeIngredientDialog> 
         right: 24,
         top: 24,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           // 헤더
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -995,7 +1017,8 @@ class _AddFridgeIngredientDialogState extends State<_AddFridgeIngredientDialog> 
             ),
           ),
           const SizedBox(height: 16),
-        ],
+          ],
+        ),
       ),
     );
   }

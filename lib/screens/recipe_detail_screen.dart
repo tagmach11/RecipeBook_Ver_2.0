@@ -305,12 +305,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                 value: '${widget.recipe.cookingTimeMinutes}분',
                                 isDark: isDark,
                               ),
-                            if (widget.recipe.calories != null)
-                              _MetricBubble(
-                                icon: Icons.local_fire_department_outlined,
-                                value: '${widget.recipe.calories} kcal',
-                                isDark: isDark,
-                              ),
                             if (widget.recipe.servings != null)
                               _MetricBubble(
                                 icon: Icons.people_outline,
@@ -351,7 +345,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       crossAxisCount: 4,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      childAspectRatio: 0.85,
+                      childAspectRatio: 0.75,
                     ),
                     itemCount: widget.recipe.ingredients.length,
                     itemBuilder: (context, index) {
@@ -579,19 +573,33 @@ class _IngredientChip extends StatelessWidget {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  ingredient.emoji,
-                  style: const TextStyle(fontSize: 24),
+                Flexible(
+                  child: Container(
+                    height: 28,
+                    alignment: Alignment.center,
+                    child: Text(
+                      ingredient.emoji,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        height: 1.0,
+                      ),
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                      ),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   ingredient.name,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
@@ -603,7 +611,7 @@ class _IngredientChip extends StatelessWidget {
                 Text(
                   '${ingredient.quantity} ${ingredient.unit}',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 9,
                     color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
                   ),
                   textAlign: TextAlign.center,

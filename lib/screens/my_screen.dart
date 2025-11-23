@@ -921,20 +921,6 @@ class _SavedRecipeCard extends StatelessWidget {
                           color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Icon(
-                        Icons.local_fire_department_outlined,
-                        size: 12,
-                        color: isDark ? Colors.white.withOpacity(0.5) : Colors.grey[500]!,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${recipe.calories ?? 0}kcal',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey[600]!,
-                        ),
-                      ),
                     ],
                   ),
                 ],
